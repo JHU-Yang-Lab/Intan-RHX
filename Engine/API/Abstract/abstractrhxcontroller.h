@@ -77,7 +77,9 @@ public:
         EventEnd = 13,
         DacBaseline = 9,
         DacPositive = 10,
-        DacNegative = 11
+        DacNegative = 11,
+
+        SWTriggerSource = 14,
     };
 
     enum AuxCmdSlot {
@@ -138,7 +140,7 @@ public:
 
     void setAllDacsToZero();
 
-    void configureStimTrigger(int stream, int channel, int triggerSource, bool triggerEnabled, bool edgeTriggered, bool triggerOnLow);
+    void configureStimTrigger(int stream, int channel, int triggerSource, bool isSWTrigger, bool triggerEnabled, bool edgeTriggered, bool triggerOnLow);
     void configureStimPulses(int stream, int channel, int numPulses, StimShape shape, bool negStimFirst);
 
     StreamChannelPair streamChannelFromWaveName(const std::string& waveName) const;

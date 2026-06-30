@@ -1253,7 +1253,9 @@ void ControllerInterface::setStimSequenceParameters(Channel* ampChannel)
     int numOfPulses = ((PulseOrTrain) parameters->pulseOrTrain->getIndex() == SinglePulse) ?
                 1 : parameters->numberOfStimPulses->getValue();
 
-    rhxController->configureStimTrigger(stream, channel, parameters->triggerSource->getIndex(),
+    bool isSWTrigger = parameters->triggerSource->getValue().startsWith("KeyPressF");
+    int triggerIdx = isSWTrigger ? parameters->triggerSource->getNumericValue() : parameters->triggerSource->getIndex();
+    rhxController->configureStimTrigger(stream, channel, triggerIdx, isSWTrigger,
                                         parameters->enabled->getValue(),
                                         ((TriggerEdgeOrLevel) parameters->triggerEdgeOrLevel->getIndex() == TriggerEdge),
                                         ((TriggerHighOrLow) parameters->triggerHighOrLow->getIndex() == TriggerLow));
@@ -1432,7 +1434,9 @@ void ControllerInterface::setAnalogOutSequenceParameters(Channel* anOutChannel)
     int numOfPulses = ((PulseOrTrain) parameters->pulseOrTrain->getIndex() == SinglePulse) ?
                 1 : parameters->numberOfStimPulses->getValue();
 
-    rhxController->configureStimTrigger(stream, 0, parameters->triggerSource->getIndex(),
+    bool isSWTrigger = parameters->triggerSource->getValue().startsWith("KeyPressF");
+    int triggerIdx = isSWTrigger ? parameters->triggerSource->getNumericValue() : parameters->triggerSource->getIndex();
+    rhxController->configureStimTrigger(stream, 0, triggerIdx, isSWTrigger,
                                         parameters->enabled->getValue(),
                                         ((TriggerEdgeOrLevel) parameters->triggerEdgeOrLevel->getIndex() == TriggerEdge),
                                         ((TriggerHighOrLow) parameters->triggerHighOrLow->getIndex() == TriggerLow));
@@ -1542,7 +1546,9 @@ void ControllerInterface::setDigitalOutSequenceParameters(Channel* digOutChannel
     int numOfPulses = ((PulseOrTrain) parameters->pulseOrTrain->getIndex() == SinglePulse) ?
                 1 : parameters->numberOfStimPulses->getValue();
 
-    rhxController->configureStimTrigger(stream, channel, parameters->triggerSource->getIndex(),
+    bool isSWTrigger = parameters->triggerSource->getValue().startsWith("KeyPressF");
+    int triggerIdx = isSWTrigger ? parameters->triggerSource->getNumericValue() : parameters->triggerSource->getIndex();
+    rhxController->configureStimTrigger(stream, channel, triggerIdx, isSWTrigger,
                                         parameters->enabled->getValue(),
                                         ((TriggerEdgeOrLevel) parameters->triggerEdgeOrLevel->getIndex() == TriggerEdge),
                                         ((TriggerHighOrLow) parameters->triggerHighOrLow->getIndex() == TriggerLow));
@@ -1587,23 +1593,33 @@ void ControllerInterface::setManualStimTrigger(int trigger, bool triggerOn)
 
 void ControllerInterface::setManualStimTrigger(QString keyName, bool triggerOn)
 {
-    if (keyName.toLower() == "f1") {
-        rhxController->setManualStimTrigger(0, triggerOn);
-    } else if (keyName.toLower() == "f2") {
-        rhxController->setManualStimTrigger(1, triggerOn);
-    } else if (keyName.toLower() == "f3") {
-        rhxController->setManualStimTrigger(2, triggerOn);
-    } else if (keyName.toLower() == "f4") {
-        rhxController->setManualStimTrigger(3, triggerOn);
-    } else if (keyName.toLower() == "f5") {
-        rhxController->setManualStimTrigger(4, triggerOn);
-    } else if (keyName.toLower() == "f6") {
-        rhxController->setManualStimTrigger(5, triggerOn);
-    } else if (keyName.toLower() == "f7") {
-        rhxController->setManualStimTrigger(6, triggerOn);
-    } else if (keyName.toLower() == "f8") {
-        rhxController->setManualStimTrigger(7, triggerOn);
-    }
+    QRegularExpression re(R"(^f(\d+)$)");
+    auto match = re.match(keyName);
+
+    if (match.hasMatch() == false) return;
+
+    QString matched = match.captured(0);
+    int channel = matched.toInt();
+
+    rhxController->setManualStimTrigger(channel, triggerOn);
+
+    // if (keyName.toLower() == "f1") {
+    //     rhxController->setManualStimTrigger(0, triggerOn);
+    // } else if (keyName.toLower() == "f2") {
+    //     rhxController->setManualStimTrigger(1, triggerOn);
+    // } else if (keyName.toLower() == "f3") {
+    //     rhxController->setManualStimTrigger(2, triggerOn);
+    // } else if (keyName.toLower() == "f4") {
+    //     rhxController->setManualStimTrigger(3, triggerOn);
+    // } else if (keyName.toLower() == "f5") {
+    //     rhxController->setManualStimTrigger(4, triggerOn);
+    // } else if (keyName.toLower() == "f6") {
+    //     rhxController->setManualStimTrigger(5, triggerOn);
+    // } else if (keyName.toLower() == "f7") {
+    //     rhxController->setManualStimTrigger(6, triggerOn);
+    // } else if (keyName.toLower() == "f8") {
+    //     rhxController->setManualStimTrigger(7, triggerOn);
+    // }
 }
 
 void ControllerInterface::setChargeRecoveryParameters(bool mode, RHXRegisters::ChargeRecoveryCurrentLimit currentLimit,
@@ -1656,31 +1672,42 @@ void ControllerInterface::setChargeRecoveryParameters(bool mode, RHXRegisters::C
 
 void ControllerInterface::manualStimTriggerPulse(QString keyName)
 {
-    if (keyName.toLower() == "f1") {
-        rhxController->setManualStimTrigger(0, true);
-        rhxController->setManualStimTrigger(0, false);
-    } else if (keyName.toLower() == "f2") {
-        rhxController->setManualStimTrigger(1, true);
-        rhxController->setManualStimTrigger(1, false);
-    } else if (keyName.toLower() == "f3") {
-        rhxController->setManualStimTrigger(2, true);
-        rhxController->setManualStimTrigger(2, false);
-    } else if (keyName.toLower() == "f4") {
-        rhxController->setManualStimTrigger(3, true);
-        rhxController->setManualStimTrigger(3, false);
-    } else if (keyName.toLower() == "f5") {
-        rhxController->setManualStimTrigger(4, true);
-        rhxController->setManualStimTrigger(4, false);
-    } else if (keyName.toLower() == "f6") {
-        rhxController->setManualStimTrigger(5, true);
-        rhxController->setManualStimTrigger(5, false);
-    } else if (keyName.toLower() == "f7") {
-        rhxController->setManualStimTrigger(6, true);
-        rhxController->setManualStimTrigger(6, false);
-    } else if (keyName.toLower() == "f8") {
-        rhxController->setManualStimTrigger(7, true);
-        rhxController->setManualStimTrigger(7, false);
-    }
+    QRegularExpression re(R"(^f(\d+)$)");
+    auto match = re.match(keyName);
+
+    if (match.hasMatch() == false) return;
+
+    QString matched = match.captured(0);
+    int channel = matched.toInt();
+
+    rhxController->setManualStimTrigger(channel, true);
+    rhxController->setManualStimTrigger(channel, false);
+
+    // if (keyName.toLower() == "f1") {
+    //     rhxController->setManualStimTrigger(0, true);
+    //     rhxController->setManualStimTrigger(0, false);
+    // } else if (keyName.toLower() == "f2") {
+    //     rhxController->setManualStimTrigger(1, true);
+    //     rhxController->setManualStimTrigger(1, false);
+    // } else if (keyName.toLower() == "f3") {
+    //     rhxController->setManualStimTrigger(2, true);
+    //     rhxController->setManualStimTrigger(2, false);
+    // } else if (keyName.toLower() == "f4") {
+    //     rhxController->setManualStimTrigger(3, true);
+    //     rhxController->setManualStimTrigger(3, false);
+    // } else if (keyName.toLower() == "f5") {
+    //     rhxController->setManualStimTrigger(4, true);
+    //     rhxController->setManualStimTrigger(4, false);
+    // } else if (keyName.toLower() == "f6") {
+    //     rhxController->setManualStimTrigger(5, true);
+    //     rhxController->setManualStimTrigger(5, false);
+    // } else if (keyName.toLower() == "f7") {
+    //     rhxController->setManualStimTrigger(6, true);
+    //     rhxController->setManualStimTrigger(6, false);
+    // } else if (keyName.toLower() == "f8") {
+    //     rhxController->setManualStimTrigger(7, true);
+    //     rhxController->setManualStimTrigger(7, false);
+    // }
 }
 
 void ControllerInterface::playSoundTriggerStart()
@@ -1862,7 +1889,7 @@ void ControllerInterface::uploadAutoStimParameters(int stream)
 
     int numOfPulses = 20;
     for (int channel = 0; channel < 16; channel++) {
-        rhxController->configureStimTrigger(stream, channel, 0, true, false, true);
+        rhxController->configureStimTrigger(stream, channel, 0, false, true, false, true);
         rhxController->configureStimPulses(stream, channel, numOfPulses, Biphasic, false);
     }
 
@@ -1948,7 +1975,7 @@ void ControllerInterface::clearStimParameters(int stream)
 {
     if (rhxController->isSynthetic() || rhxController->isPlayback()) return;
     for (int channel = 0; channel < 16; channel++) {
-        rhxController->configureStimTrigger(stream, channel, 0, false, false, false);
+        rhxController->configureStimTrigger(stream, channel, 0, false, false, false, false);
     }
 
     rhxController->enableAuxCommandsOnOneStream(stream);

@@ -242,7 +242,8 @@ private:
         WireInAdcThreshold_S_USB2 = 0x0f,
         WireInSerialDigitalInCntl_S_USB2 = 0x10,
         WireInLedDisplay_S_USB2 = 0x11,
-        WireInManualTriggers_S_USB2 = 0x12,
+        WireInManualTriggers1_S_USB2 = 0x12,
+        WireInManualTriggers2_S_USB2 = 0x15,
         WireInTtlOutMode_S_USB2 = 0x13,
 
         TrigInRamAddrReset_S_USB2 = 0x42,

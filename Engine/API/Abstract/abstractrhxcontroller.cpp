@@ -223,7 +223,7 @@ void AbstractRHXController::initialize()
 
         for (stream = 0; stream < maxNumDataStreams(); stream++) {
             for (channel = 0; channel < RHXDataBlock::channelsPerStream(type); channel++) {
-                configureStimTrigger(stream, channel, 0, false, true, false);
+                configureStimTrigger(stream, channel, 0, false, false, true, false);
                 configureStimPulses(stream, channel, 1, Biphasic, true);
                 programStimReg(stream, channel, EventAmpSettleOn, NEVER);
                 programStimReg(stream, channel, EventStartStim, NEVER);
@@ -242,7 +242,7 @@ void AbstractRHXController::initialize()
 
         // Configure analog output sequencers.
         for (stream = 8; stream < 16; stream++) {
-            configureStimTrigger(stream, 0, 0, false, true, false);
+            configureStimTrigger(stream, 0, 0, false, false, true, false);
             configureStimPulses(stream, 0, 1, Monophasic, true);
             programStimReg(stream, 0, EventStartStim, 0);
             programStimReg(stream, 0, EventStimPhase2, NEVER);
@@ -258,7 +258,7 @@ void AbstractRHXController::initialize()
         // Configure digital output sequencers.
         stream = 16;
         for (channel = 0; channel < 16; channel++) {
-            configureStimTrigger(stream, channel, 0, false, true, false);
+            configureStimTrigger(stream, channel, 0, false, false, true, false);
             configureStimPulses(stream, channel, 3, Biphasic, true);
             programStimReg(stream, channel, EventStartStim, NEVER);
             programStimReg(stream, channel, EventEndStim, NEVER);
@@ -838,11 +838,15 @@ void AbstractRHXController::setAllDacsToZero()
 }
 
 // Configure a particular stimulation trigger.
-void AbstractRHXController::configureStimTrigger(int stream, int channel, int triggerSource, bool triggerEnabled, bool edgeTriggered, bool triggerOnLow)
+void AbstractRHXController::configureStimTrigger(int stream, int channel, int triggerSource, bool isSWTrigger, bool triggerEnabled, bool edgeTriggered, bool triggerOnLow)
 {
+    int triggerBits = isSWTrigger ? 0 : triggerSource;
+    int swTriggerSrc = isSWTrigger ? (triggerSource - 24) : 0;
+
     if (type != ControllerStimRecord) return;
-    int value = (triggerEnabled ? (1 << 7) : 0) + (triggerOnLow ? (1 << 6) : 0) + (edgeTriggered ? (1 << 5) : 0) + triggerSource;
+    int value = (triggerEnabled ? (1 << 7) : 0) + (triggerOnLow ? (1 << 6) : 0) + (edgeTriggered ? (1 << 5) : 0) + triggerBits;
     programStimReg(stream, channel, TriggerParams, value);
+    programStimReg(stream, channel, SWTriggerSource, swTriggerSrc);
 }
 
 // Configure the shape, polarity, and number of pulses for a particular stimulation control unit.
