@@ -108,6 +108,8 @@ private:
     void getCurrentTimestampCommand();
     void getCurrentTimeSecondsCommand();
 
+    void getWireOut(const QString& wire);
+
     void measureImpedanceCommand();
     void saveImpedanceCommand();
     void rescanPortsCommand();

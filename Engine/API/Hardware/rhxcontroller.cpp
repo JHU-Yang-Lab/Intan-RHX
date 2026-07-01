@@ -58,6 +58,12 @@ RHXController::~RHXController()
     if (dev) delete dev;
 }
 
+unsigned long RHXController::getWireOut(int epAddr)
+{
+    this->dev->UpdateWireOuts();
+    return this->dev->GetWireOutValue(epAddr);
+}
+
 // List all available Opal Kelly devices currently connected to this computer.
 // Return a vector of strings containing each device's serial number.
 std::vector<std::string> RHXController::listAvailableDeviceSerials()

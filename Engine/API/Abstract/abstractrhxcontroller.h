@@ -206,6 +206,8 @@ public:
 
     virtual void setDigOut(int /* channel */, bool /* high */) {}
 
+    virtual unsigned long getWireOut(int epAddr) { return -1; };
+
     virtual int getBoardMode() = 0;
     virtual int getNumSPIPorts(bool& expanderBoardDetected) = 0;
 

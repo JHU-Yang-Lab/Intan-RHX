@@ -115,6 +115,8 @@ public:
     int getBoardMode() override;
     int getNumSPIPorts(bool& expanderBoardDetected) override;
 
+    unsigned long getWireOut(int epAddr) override;
+
     void clearTtlOut() override;                 // not used with ControllerStimRecord
     void resetSequencers() override;
     void programStimReg(int stream, int channel, StimRegister reg, int value) override;

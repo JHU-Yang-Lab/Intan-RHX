@@ -123,6 +123,11 @@ public:
     void enableExternalFastSettle(bool enabled);
     void setExternalFastSettleChannel(int channel);
 
+    unsigned long getWireOut(int epAddr)
+    {
+        return this->rhxController->getWireOut(epAddr);
+    };
+
     SaveToDiskThread* saveThread() const { return saveToDiskThread; }
 
     QString playbackFileName() const;

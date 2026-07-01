@@ -75,6 +75,7 @@ void SignalGroup::addAmplifierChannel(int nativeChannelNumber, int boardStream, 
 {
     QString nativeChannelName = prefix->getValueString() + "-" + QString("%1").arg(nativeChannelNumber, 3, 10, QChar('0'));
     QString customChannelName = nativeChannelName;
+    // DK: HERE'S THE CHANNEL INSTANTIATION
     Channel* newChannel = new Channel(AmplifierSignal, customChannelName, nativeChannelName, nativeChannelNumber, state,
                                       this, boardStream, chipChannel, commandStream);
     if (impedanceMagnitude != 0.0) {

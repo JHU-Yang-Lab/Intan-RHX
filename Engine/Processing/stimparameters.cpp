@@ -78,7 +78,7 @@ StimParameters::StimParameters(SingleItemList &hList_, SystemState *state_, Sign
             QString channelName = "AnalogIn" + QString("%1").arg(i + 1, 2, 10, QChar('0'));
             triggerSource->addItem(channelName, channelName);
         }
-        for (int i = 0; i < 63; ++i) {
+        for (int i = 0; i < 64; ++i) {
             QString channelName = "KeyPressF" + QString::number(i + 1);
             triggerSource->addItem(channelName, channelName, static_cast<double>(i));
         }

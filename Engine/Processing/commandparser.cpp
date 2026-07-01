@@ -211,6 +211,8 @@ void CommandParser::getCommandSlot(QString parameter)
         getCurrentTimestampCommand();
     else if (parameterLower == "currenttimeseconds")
         getCurrentTimeSecondsCommand();
+    else if (parameterLower.startsWith("wire."))
+        getWireOut(parameterLower.split(".").last());
 
     // If parameter doesn't match an acceptable command, return an error.
    else emit TCPErrorSignal("Unrecognized parameter");
@@ -581,6 +583,13 @@ void CommandParser::getCurrentTimeSecondsCommand()
     } else {
         emit TCPReturnSignal("Return: -1");
     }
+}
+
+void CommandParser::getWireOut(const QString& wire)
+{
+    bool cast_ok = false;
+    unsigned long wireValue = controllerInterface->getWireOut(wire.toInt(&cast_ok, 16));
+    emit TCPReturnSignal("Return: 0x" + QString("%1").arg(wireValue, 0, 16).toUpper());
 }
 
 void CommandParser::measureImpedanceCommand()
